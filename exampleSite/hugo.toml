@@ -1,0 +1,10 @@
+baseURL = "/"
+themesDir = "../.."
+theme = "work-inventory"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT", "section", "page"]
+
+[params]
+title = "Work Inventory Matrix"
+subtitle = "Hover any item for details. Toggle themes at right."
+show_timestamp = true    # set to false to hide the generated timestamp
+timestamp_as_utc = false # set to true to force UTC; otherwise uses the build machine's local timezone

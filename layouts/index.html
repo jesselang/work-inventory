@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ .Site.Params.title }}</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     Four states share this same set of custom properties.
+     Swapping [data-theme] on <html> swaps every value below.
+     ============================================================ */
+  :root,
+  [data-theme="light"] {
+    --surface-0: #f7f6f3;
+    --surface-1: #f1efe8;
+    --surface-2: #ffffff;
+    --text-primary: #2c2c2a;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --border: #d8d6cd;
+    --tooltip-bg: #2c2c2a;
+    --tooltip-fg: #f1efe8;
+
+    --status-a-bg: #e3f0d9;
+    --status-a-fg: #2f5a17;
+    --status-b-bg: #faeeda;
+    --status-b-fg: #6b3f06;
+    --status-c-bg: #eceae4;
+    --status-c-fg: #6b6a63;
+    --status-d-bg: #dce8f5;
+    --status-d-fg: #1a3a5c;
+    --status-e-bg: #ede8f5;
+    --status-e-fg: #4a1a5c;
+  }
+
+  [data-theme="dark"] {
+    --surface-0: #17181a;
+    --surface-1: #202226;
+    --surface-2: #26282c;
+    --text-primary: #e8e6e1;
+    --text-secondary: #a3a19a;
+    --text-muted: #75736c;
+    --border: #34363b;
+    --tooltip-bg: #ecebe7;
+    --tooltip-fg: #1c1d1f;
+
+    --status-a-bg: #1e3320;
+    --status-a-fg: #8fd18f;
+    --status-b-bg: #3a2f18;
+    --status-b-fg: #e0b465;
+    --status-c-bg: #2c2e32;
+    --status-c-fg: #a3a19a;
+    --status-d-bg: #1a2d3d;
+    --status-d-fg: #7ab3e0;
+    --status-e-bg: #2d1a3d;
+    --status-e-fg: #b07ae0;
+  }
+
+  /* High-contrast variants: same hues, pushed toward the extremes,
+     borders/text weight increased for legibility. */
+  [data-theme="light-hc"] {
+    --surface-0: #ffffff;
+    --surface-1: #ffffff;
+    --surface-2: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #1a1a1a;
+    --text-muted: #3a3a3a;
+    --border: #000000;
+    --tooltip-bg: #000000;
+    --tooltip-fg: #ffffff;
+
+    --status-a-bg: #c9edb4;
+    --status-a-fg: #0d2e00;
+    --status-b-bg: #ffe1a3;
+    --status-b-fg: #3d2200;
+    --status-c-bg: #dedede;
+    --status-c-fg: #000000;
+    --status-d-bg: #b8d6f0;
+    --status-d-fg: #002045;
+    --status-e-bg: #d6b8f0;
+    --status-e-fg: #200045;
+  }
+
+  [data-theme="dark-hc"] {
+    --surface-0: #000000;
+    --surface-1: #000000;
+    --surface-2: #0a0a0a;
+    --text-primary: #ffffff;
+    --text-secondary: #f0f0f0;
+    --text-muted: #cfcfcf;
+    --border: #ffffff;
+    --tooltip-bg: #ffffff;
+    --tooltip-fg: #000000;
+
+    --status-a-bg: #143d00;
+    --status-a-fg: #baffb0;
+    --status-b-bg: #4a2e00;
+    --status-b-fg: #ffd898;
+    --status-c-bg: #1c1c1c;
+    --status-c-fg: #ffffff;
+    --status-d-bg: #002045;
+    --status-d-fg: #a0d4ff;
+    --status-e-bg: #200045;
+    --status-e-fg: #c8a0ff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { color-scheme: light dark; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 40px 24px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+
+  .subtitle { font-size: 13px; color: var(--text-secondary); margin: 0; }
+  .timestamp { font-size: 11px; color: var(--text-muted); margin: 4px 0 0; }
+
+  /* ============================================================
+     THEME TOGGLE
+     ============================================================ */
+  .theme-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .theme-toggle button {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .hc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-left: 1px solid var(--border);
+    margin-left: 1px;
+    user-select: none;
+  }
+  .hc-toggle input { display: none; }
+  .hc-track {
+    position: relative;
+    width: 26px;
+    height: 14px;
+    background: var(--border);
+    border-radius: 7px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .hc-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    background: var(--surface-2);
+    border-radius: 50%;
+    transition: transform 0.15s;
+  }
+  .hc-toggle input:checked + .hc-track { background: var(--text-secondary); }
+  .hc-toggle input:checked + .hc-track .hc-thumb { transform: translateX(12px); }
+
+  /* ============================================================
+     GRID
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  /* Clip corner cells to the table's border-radius. overflow: hidden on the
+     table itself would clip hover tooltips, so we round the cells instead. */
+  thead tr:first-child th:first-child { border-top-left-radius: 11px; }
+  thead tr:first-child th:last-child  { border-top-right-radius: 11px; }
+  tbody tr:last-child td:first-child  { border-bottom-left-radius: 11px; }
+  tbody tr:last-child td:last-child   { border-bottom-right-radius: 11px; }
+  th, td {
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--surface-1);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.row-label {
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--surface-1);
+  }
+  .axis-corner {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .empty { color: var(--text-muted); }
+
+  /* ============================================================
+     ITEM CELLS
+     Status is signaled by color AND a redundant glyph, so the grid
+     remains legible without color perception.
+     ============================================================ */
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    cursor: help;
+    position: relative;
+  }
+  .item:last-child { margin-bottom: 0; }
+  a.item { text-decoration: none; color: inherit; cursor: pointer; }
+  .item.status-a { background: var(--status-a-bg); color: var(--status-a-fg); }
+  .item.status-b { background: var(--status-b-bg); color: var(--status-b-fg); }
+  .item.status-c { background: var(--status-c-bg); color: var(--status-c-fg); }
+  .item.status-d { background: var(--status-d-bg); color: var(--status-d-fg); }
+  .item.status-e { background: var(--status-e-bg); color: var(--status-e-fg); }
+
+  .item-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .status-glyph {
+    font-family: "SF Mono", "Consolas", "Menlo", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    opacity: 0.85;
+    display: none;
+  }
+  [data-theme="light-hc"] .status-glyph,
+  [data-theme="dark-hc"]  .status-glyph { display: inline; }
+
+  .badges { display: flex; gap: 4px; flex-shrink: 0; }
+  .badge {
+    font-family: "SF Mono", "Consolas", "Menlo", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Custom tooltip — not native `title`, so it can be themed and
+     renders consistently across browsers. */
+  .item[data-tip] { position: relative; }
+  .item[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    margin-top: 6px;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 6px;
+    width: 260px;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .item[data-tip]:hover::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 100%;
+    margin-top: 1px;
+    border: 5px solid transparent;
+    border-bottom-color: var(--tooltip-bg);
+    z-index: 10;
+  }
+
+  /* ============================================================
+     LEGEND
+     ============================================================ */
+  .legend {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .legend-group { display: flex; align-items: center; gap: 14px; }
+  .legend span.entry { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 10px; height: 10px; border-radius: 3px; display: inline-block;
+  }
+  .swatch.status-a { background: var(--status-a-bg); }
+  .swatch.status-b { background: var(--status-b-bg); }
+  .swatch.status-c { background: var(--status-c-bg); }
+  .swatch.status-d { background: var(--status-d-bg); }
+  .swatch.status-e { background: var(--status-e-bg); }
+  .legend-divider {
+    width: 1px; height: 14px; background: var(--border); flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+{{/* ---- Data access ---- */}}
+{{ $matrix := hugo.Data.config.matrix }}
+{{ $badgeDefs := hugo.Data.config.badges.badge }}
+{{ $items := hugo.Data.items.item }}
+{{ $rowValues := $matrix.row_axis.values }}
+{{ $colValues := $matrix.column_axis.values }}
+
+{{/* ---- Validate all items: fail the build if row or col is not in the configured axes ---- */}}
+{{ range $items }}
+  {{ if not (in $rowValues .row) }}
+    {{ errorf "Item %q: row value %q is not in row_axis.values" .title .row }}
+  {{ end }}
+  {{ if not (in $colValues .col) }}
+    {{ errorf "Item %q: col value %q is not in column_axis.values" .title .col }}
+  {{ end }}
+  {{ if .link }}
+    {{ if not (or (hasPrefix .link "https://") (hasPrefix .link "http://")) }}
+      {{ errorf "Item %q: link %q must be an absolute URL (must begin with https:// or http://)" .title .link }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{/* ---- Build badge lookup: key → badge definition ---- */}}
+{{ $badgeMap := dict }}
+{{ range $badgeDefs }}
+  {{ $badgeMap = merge $badgeMap (dict .key .) }}
+{{ end }}
+
+{{/* ---- Status class and glyph by column index (color + redundant non-color signal) ---- */}}
+{{ $statusClasses := slice "status-a" "status-b" "status-c" "status-d" "status-e" }}
+{{ $statusGlyphs  := slice "●" "▲" "■" "◆" "★" }}
+
+<div class="wrap">
+
+  <div class="top-row">
+    <div>
+      <h1>{{ .Site.Params.title }}</h1>
+      <p class="subtitle">{{ .Site.Params.subtitle }}</p>
+      {{ if not (eq .Site.Params.show_timestamp false) }}
+        {{ $t := cond (.Site.Params.timestamp_as_utc) now.UTC now.Local }}
+        <p class="timestamp">Generated {{ $t.Format "2 Jan 2006, 15:04 MST" }}</p>
+      {{ end }}
+    </div>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-choice="dark"  aria-pressed="false">Dark</button>
+      <label class="hc-toggle">
+        <input type="checkbox" id="hc-toggle" aria-label="High contrast">
+        <span class="hc-track"><span class="hc-thumb"></span></span>
+        High contrast
+      </label>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th><span class="axis-corner">{{ $matrix.row_axis.name }} ↓</span> · <span class="axis-corner">{{ $matrix.column_axis.name }} →</span></th>
+        {{ range $colValues }}<th>{{ . }}</th>{{ end }}
+      </tr>
+    </thead>
+    <tbody>
+      {{ range $rowValues }}
+        {{ $rowVal := . }}
+        <tr>
+          <td class="row-label">{{ $rowVal }}</td>
+          {{ range $colIdx, $colVal := $colValues }}
+            {{ $statusClass := index $statusClasses $colIdx }}
+            {{ $glyph       := index $statusGlyphs  $colIdx }}
+            {{ $rowFiltered := where $items "row" $rowVal }}
+            {{ $cellItems   := where $rowFiltered "col" $colVal }}
+            <td>
+              {{ if $cellItems }}
+                {{ range $cellItems }}
+                  {{ if .link }}
+                  <a class="item {{ $statusClass }}" href="{{ .link }}" target="_blank" rel="noopener noreferrer" data-tip="{{ .summary }}">
+                  {{ else }}
+                  <span class="item {{ $statusClass }}" data-tip="{{ .summary }}">
+                  {{ end }}
+                    <span class="item-title"><span class="status-glyph">{{ $glyph }}</span>{{ .title }}</span>
+                    {{ if .badges }}
+                      <span class="badges">
+                        {{ range .badges }}
+                          {{ $badge := index $badgeMap . }}
+                          {{ if $badge }}
+                            <span class="badge" style="{{ printf "background:%s; color:%s;" $badge.background_color $badge.text_color | safeCSS }}">{{ $badge.label }}</span>
+                          {{ end }}
+                        {{ end }}
+                      </span>
+                    {{ end }}
+                  {{ if .link }}</a>{{ else }}</span>{{ end }}
+                {{ end }}
+              {{ else }}
+                <span class="empty">—</span>
+              {{ end }}
+            </td>
+          {{ end }}
+        </tr>
+      {{ end }}
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <div class="legend-group">
+      {{ range $colIdx, $colVal := $colValues }}
+        {{ $statusClass := index $statusClasses $colIdx }}
+        {{ $glyph       := index $statusGlyphs  $colIdx }}
+        <span class="entry"><span class="swatch {{ $statusClass }}"></span><span class="status-glyph">{{ $glyph }} </span>{{ $colVal }}</span>
+      {{ end }}
+    </div>
+    {{ if $badgeDefs }}
+      <div class="legend-divider"></div>
+      <div class="legend-group">
+        {{ range $badgeDefs }}
+          <span class="entry">
+            <span class="badge" style="{{ printf "background:%s; color:%s;" .background_color .text_color | safeCSS }}">{{ .label }}</span>{{ .description }}
+          </span>
+        {{ end }}
+      </div>
+    {{ end }}
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll('[data-theme-choice]');
+    var hcToggle = document.getElementById('hc-toggle');
+    var currentBase = 'light';
+
+    function applyTheme() {
+      var theme = hcToggle.checked ? currentBase + '-hc' : currentBase;
+      root.setAttribute('data-theme', theme);
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-theme-choice') === currentBase));
+      });
+    }
+
+    // Default to system preference (light vs dark). High-contrast is manual only.
+    currentBase = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    applyTheme();
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentBase = btn.getAttribute('data-theme-choice');
+        applyTheme();
+      });
+    });
+
+    hcToggle.addEventListener('change', applyTheme);
+  })();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # One [[item]] entry per work item. `row` and `col` must exactly match
-# a value declared in config/matrix.toml. `badges` is a list of zero or
-# more keys declared in config/badges.toml.
+# a value declared in data/config/matrix.toml. `badges` is a list of
+# zero or more keys declared in data/config/badges.toml.
 
 [[item]]
 title = "Example item one"
@@ -8,6 +8,7 @@ row = "Group A"
 col = "Active"
 badges = ["flag-a"]
 summary = "A short, one-line description shown as a tooltip on hover."
+link = "https://github.com/gohugoio/hugo"
 
 [[item]]
 title = "Example item two"
@@ -22,6 +23,7 @@ row = "Group B"
 col = "Light touch"
 badges = ["flag-b"]
 summary = "Occasional attention required, not currently a priority."
+link = "https://www.eff.org"
 
 [[item]]
 title = "Example item four"
@@ -29,3 +31,4 @@ row = "Group D"
 col = "Active"
 badges = ["flag-a", "flag-b"]
 summary = "Demonstrates an item carrying more than one badge at once."
+link = "https://github.com"

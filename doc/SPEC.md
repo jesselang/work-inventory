@@ -69,12 +69,18 @@ row = "Value A"            # must exactly match a value in row_axis.values
 col = "Value 1"            # must exactly match a value in column_axis.values
 badges = ["example-badge"] # zero or more keys from config/badges.toml
 summary = "One-line tooltip text shown on hover."
+link = "https://example.com" # optional; must be an absolute URL if present
 ```
 
 `row` and `col` are validated only by Hugo's build — if a value doesn't
 match an entry in the corresponding axis list, that item will not appear
 in the grid. There is no separate schema-validation step (see
 "Validation," below).
+
+`link` is optional. When present, the item card becomes a hyperlink
+opening in a new tab. The value must be an absolute URL (beginning with
+`https://` or `http://`); the Hugo build fails with an error if it is
+not.
 
 ## Rendering rules
 
@@ -91,6 +97,9 @@ in the grid. There is no separate schema-validation step (see
   `errorf` (via `warnf`/`errorf` template functions, or a `{{ if not
   (in ...) }}{{ errorf ... }}{{ end }}` guard per item) during the range
   over items, before rendering.
+- **If an item's `link` is present, it must be an absolute URL.** The
+  build must fail with an error if the value does not begin with
+  `https://` or `http://`. Links open in a new tab (`target="_blank"`).
 - Badges render inside the item's colored element, positioned after the
   item's title text (title left-aligned, badge right-aligned within the
   same row).

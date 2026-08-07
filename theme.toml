@@ -1,0 +1,3 @@
+name = "Work Inventory Matrix"
+description = "Generates a single self-contained HTML file showing work items as a two-dimensional status grid."
+min_version = "0.156.0"
