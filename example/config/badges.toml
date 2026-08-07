@@ -1,0 +1,17 @@
+# Badge lookup table. Each item in data/items.toml references badges by
+# `key`. A badge's appearance is defined once, here, and never varies
+# based on which row or column the item carrying it happens to be in.
+
+[[badge]]
+key = "flag-a"
+label = ">_"
+description = "Example badge — replace with a label meaningful to your use case."
+text_color = "#ffffff"
+background_color = "#000000"
+
+[[badge]]
+key = "flag-b"
+label = "★"
+description = "A second example badge, to illustrate that items can carry more than one."
+text_color = "#1c1d1f"
+background_color = "#e0b465"

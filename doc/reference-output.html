@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Work Inventory Matrix — Reference Output</title>
+<style>
+  /* ============================================================
+     THEME TOKENS
+     Four states share this same set of custom properties.
+     Swapping [data-theme] on <html> swaps every value below.
+     ============================================================ */
+  :root,
+  [data-theme="light"] {
+    --surface-0: #f7f6f3;
+    --surface-1: #f1efe8;
+    --surface-2: #ffffff;
+    --text-primary: #2c2c2a;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --border: #d8d6cd;
+    --tooltip-bg: #2c2c2a;
+    --tooltip-fg: #f1efe8;
+
+    --status-a-bg: #e3f0d9;
+    --status-a-fg: #2f5a17;
+    --status-b-bg: #faeeda;
+    --status-b-fg: #6b3f06;
+    --status-c-bg: #eceae4;
+    --status-c-fg: #6b6a63;
+  }
+
+  [data-theme="dark"] {
+    --surface-0: #17181a;
+    --surface-1: #202226;
+    --surface-2: #26282c;
+    --text-primary: #e8e6e1;
+    --text-secondary: #a3a19a;
+    --text-muted: #75736c;
+    --border: #34363b;
+    --tooltip-bg: #ecebe7;
+    --tooltip-fg: #1c1d1f;
+
+    --status-a-bg: #1e3320;
+    --status-a-fg: #8fd18f;
+    --status-b-bg: #3a2f18;
+    --status-b-fg: #e0b465;
+    --status-c-bg: #2c2e32;
+    --status-c-fg: #a3a19a;
+  }
+
+  /* High-contrast variants: same hues, pushed toward the extremes,
+     borders/text weight increased for legibility. */
+  [data-theme="light-hc"] {
+    --surface-0: #ffffff;
+    --surface-1: #ffffff;
+    --surface-2: #ffffff;
+    --text-primary: #000000;
+    --text-secondary: #1a1a1a;
+    --text-muted: #3a3a3a;
+    --border: #000000;
+    --tooltip-bg: #000000;
+    --tooltip-fg: #ffffff;
+
+    --status-a-bg: #c9edb4;
+    --status-a-fg: #0d2e00;
+    --status-b-bg: #ffe1a3;
+    --status-b-fg: #3d2200;
+    --status-c-bg: #dedede;
+    --status-c-fg: #000000;
+  }
+
+  [data-theme="dark-hc"] {
+    --surface-0: #000000;
+    --surface-1: #000000;
+    --surface-2: #0a0a0a;
+    --text-primary: #ffffff;
+    --text-secondary: #f0f0f0;
+    --text-muted: #cfcfcf;
+    --border: #ffffff;
+    --tooltip-bg: #ffffff;
+    --tooltip-fg: #000000;
+
+    --status-a-bg: #143d00;
+    --status-a-fg: #baffb0;
+    --status-b-bg: #4a2e00;
+    --status-b-fg: #ffd898;
+    --status-c-bg: #1c1c1c;
+    --status-c-fg: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { color-scheme: light dark; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 40px 24px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+
+  .subtitle { font-size: 13px; color: var(--text-secondary); margin: 0; }
+
+  /* ============================================================
+     THEME TOGGLE
+     ============================================================ */
+  .theme-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .theme-toggle button {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--surface-2);
+    color: var(--text-primary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+
+  /* ============================================================
+     GRID
+     ============================================================ */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th, td {
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--surface-1);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.row-label {
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--surface-1);
+  }
+  .axis-corner {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .empty { color: var(--text-muted); }
+
+  /* ============================================================
+     ITEM CELLS
+     Status is signaled by color AND a redundant glyph, so the grid
+     remains legible without color perception.
+     ============================================================ */
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    cursor: help;
+    position: relative;
+  }
+  .item:last-child { margin-bottom: 0; }
+  .item.status-a { background: var(--status-a-bg); color: var(--status-a-fg); }
+  .item.status-b { background: var(--status-b-bg); color: var(--status-b-fg); }
+  .item.status-c { background: var(--status-c-bg); color: var(--status-c-fg); }
+
+  .item-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .status-glyph {
+    font-family: "SF Mono", "Consolas", "Menlo", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .badges { display: flex; gap: 4px; flex-shrink: 0; }
+  .badge {
+    font-family: "SF Mono", "Consolas", "Menlo", monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Custom tooltip — not native `title`, so it can be themed and
+     renders consistently across browsers. */
+  .item[data-tip] { position: relative; }
+  .item[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    top: 100%;
+    margin-top: 6px;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: 6px;
+    width: 260px;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .item[data-tip]:hover::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 100%;
+    margin-top: 1px;
+    border: 5px solid transparent;
+    border-bottom-color: var(--tooltip-bg);
+    z-index: 10;
+  }
+
+  /* ============================================================
+     LEGEND
+     ============================================================ */
+  .legend {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .legend-group { display: flex; align-items: center; gap: 14px; }
+  .legend span.entry { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch {
+    width: 10px; height: 10px; border-radius: 3px; display: inline-block;
+  }
+  .legend-divider {
+    width: 1px; height: 14px; background: var(--border); flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-row">
+    <div>
+      <h1>Work Inventory Matrix — Reference Output</h1>
+      <p class="subtitle">Generic sample data. Hover any item for details. Toggle themes at right.</p>
+    </div>
+    <div class="theme-toggle" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-theme-choice="light-hc" aria-pressed="false">Light HC</button>
+      <button type="button" data-theme-choice="dark-hc" aria-pressed="false">Dark HC</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th><span class="axis-corner">Category</span> \ <span class="axis-corner">Status</span></th>
+        <th>Active</th>
+        <th>Light touch</th>
+        <th>Stale</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="row-label">Group A</td>
+        <td>
+          <span class="item status-a" data-tip="Primary deliverable, actively being authored this cycle.">
+            <span class="item-title"><span class="status-glyph">●</span>Example item one</span>
+            <span class="badges"><span class="badge" style="background:#000000; color:#ffffff;">&gt;_</span></span>
+          </span>
+        </td>
+        <td><span class="empty">—</span></td>
+        <td>
+          <span class="item status-c" data-tip="No new activity in the tracked window; needs a decision on whether to continue.">
+            <span class="item-title"><span class="status-glyph">■</span>Example item two</span>
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <td class="row-label">Group B</td>
+        <td>
+          <span class="item status-a" data-tip="Escalated externally; resolution pending on someone else's side.">
+            <span class="item-title"><span class="status-glyph">●</span>Example item three</span>
+          </span>
+        </td>
+        <td>
+          <span class="item status-b" data-tip="Occasional attention required, not currently a priority.">
+            <span class="item-title"><span class="status-glyph">▲</span>Example item four</span>
+            <span class="badges"><span class="badge" style="background:#e0b465; color:#1c1d1f;">★</span></span>
+          </span>
+        </td>
+        <td><span class="empty">—</span></td>
+      </tr>
+      <tr>
+        <td class="row-label">Group C</td>
+        <td><span class="empty">—</span></td>
+        <td>
+          <span class="item status-b" data-tip="Ongoing exploratory thread, unresolved, no urgency yet.">
+            <span class="item-title"><span class="status-glyph">▲</span>Example item five</span>
+          </span>
+        </td>
+        <td>
+          <span class="item status-c" data-tip="Framework drafted but unreviewed for several weeks.">
+            <span class="item-title"><span class="status-glyph">■</span>Example item six</span>
+          </span>
+        </td>
+      </tr>
+      <tr>
+        <td class="row-label">Group D</td>
+        <td>
+          <span class="item status-a" data-tip="Demonstrates an item carrying more than one badge at once.">
+            <span class="item-title"><span class="status-glyph">●</span>Example item seven</span>
+            <span class="badges">
+              <span class="badge" style="background:#000000; color:#ffffff;">&gt;_</span>
+              <span class="badge" style="background:#e0b465; color:#1c1d1f;">★</span>
+            </span>
+          </span>
+          <span class="item status-a" data-tip="A second concurrent active item in the same cell, to show stacking.">
+            <span class="item-title"><span class="status-glyph">●</span>Example item eight</span>
+          </span>
+        </td>
+        <td>
+          <span class="item status-b" data-tip="Advisory role; someone else is driving the day-to-day.">
+            <span class="item-title"><span class="status-glyph">▲</span>Example item nine</span>
+          </span>
+        </td>
+        <td>
+          <span class="item status-c" data-tip="Dormant; no signal for multiple review cycles.">
+            <span class="item-title"><span class="status-glyph">■</span>Example item ten</span>
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="legend">
+    <div class="legend-group">
+      <span class="entry"><span class="swatch" style="background:var(--status-a-bg);"></span>● Active</span>
+      <span class="entry"><span class="swatch" style="background:var(--status-b-bg);"></span>▲ Light touch</span>
+      <span class="entry"><span class="swatch" style="background:var(--status-c-bg);"></span>■ Stale</span>
+    </div>
+    <div class="legend-divider"></div>
+    <div class="legend-group">
+      <span class="entry"><span class="badge" style="background:#000000; color:#ffffff;">&gt;_</span>Example badge one</span>
+      <span class="entry"><span class="badge" style="background:#e0b465; color:#1c1d1f;">★</span>Example badge two</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll('[data-theme-choice]');
+
+    function applyTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-theme-choice') === theme));
+      });
+    }
+
+    // Default to system preference (light vs dark). High-contrast is
+    // manual-only in v1, never auto-detected.
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applyTheme(btn.getAttribute('data-theme-choice'));
+      });
+    });
+  })();
+</script>
+</body>
+</html>

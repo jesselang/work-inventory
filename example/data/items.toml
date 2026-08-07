@@ -1,0 +1,31 @@
+# One [[item]] entry per work item. `row` and `col` must exactly match
+# a value declared in config/matrix.toml. `badges` is a list of zero or
+# more keys declared in config/badges.toml.
+
+[[item]]
+title = "Example item one"
+row = "Group A"
+col = "Active"
+badges = ["flag-a"]
+summary = "A short, one-line description shown as a tooltip on hover."
+
+[[item]]
+title = "Example item two"
+row = "Group A"
+col = "Stale"
+badges = []
+summary = "No new activity in the tracked window; needs a decision on whether to continue."
+
+[[item]]
+title = "Example item three"
+row = "Group B"
+col = "Light touch"
+badges = ["flag-b"]
+summary = "Occasional attention required, not currently a priority."
+
+[[item]]
+title = "Example item four"
+row = "Group D"
+col = "Active"
+badges = ["flag-a", "flag-b"]
+summary = "Demonstrates an item carrying more than one badge at once."

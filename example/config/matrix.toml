@@ -1,0 +1,12 @@
+# Defines the two axes of the grid.
+# `values` order controls display order: top-to-bottom for rows,
+# left-to-right for columns. Any number of values is supported on
+# either axis.
+
+[row_axis]
+name = "Category"
+values = ["Group A", "Group B", "Group C", "Group D"]
+
+[column_axis]
+name = "Status"
+values = ["Active", "Light touch", "Stale"]
